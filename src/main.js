@@ -1,4 +1,5 @@
 import './style.css';
+import { showEndgame } from './endgame.js';
 import { BaccaratGame } from './baccarat-engine.js';
 import { BaccaratRenderer } from './renderer.js';
 import { TABLE_THEMES, CARD_BACKS, getTableTheme, getCardBack, loadThemePrefs, saveThemePrefs } from './themes.js';
@@ -51,7 +52,18 @@ document.querySelectorAll('[data-side]').forEach((b) =>
 $('btn-deal').addEventListener('click', () => {
   if (game.bankroll < chip) { game.bankroll = 1000; showToast('Bankroll refilled to $1,000'); }
   const res = game.deal(side, chip);
-  if (res) showToast(res.net > 0 ? `Won $${res.net}!` : res.net === 0 ? 'Push!' : `${res.winner} wins`);
+  if (res) {
+    showToast(res.net > 0 ? `Won $${res.net}!` : res.net === 0 ? 'Push!' : `${res.winner} wins`);
+    if (res.net > 0) {
+      showEndgame({
+        container: $('board').parentElement,
+        outcome: 'round',
+        title: `+$${res.net} Win!`,
+        subtitle: `${res.winner.toUpperCase()} wins (${res.pTotal} vs ${res.bTotal})`,
+        autoHideMs: 2200,
+      });
+    }
+  }
   updateUI();
 });
 
