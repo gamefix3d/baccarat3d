@@ -1,5 +1,7 @@
 import './style.css';
+import './focus.js';
 import { showEndgame } from './endgame.js';
+import { sfx } from './sfx.js';
 import { BaccaratGame } from './baccarat-engine.js';
 import { BaccaratRenderer } from './renderer.js';
 import { TABLE_THEMES, CARD_BACKS, getTableTheme, getCardBack, loadThemePrefs, saveThemePrefs } from './themes.js';
@@ -40,19 +42,46 @@ document.querySelectorAll('[data-chip]').forEach((b) =>
   b.addEventListener('click', () => {
     chip = Number(b.dataset.chip);
     document.querySelectorAll('[data-chip]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    sfx.play('chip');
   })
 );
 document.querySelectorAll('[data-side]').forEach((b) =>
   b.addEventListener('click', () => {
     side = b.dataset.side;
     document.querySelectorAll('[data-side]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    sfx.play('select');
   })
 );
+document.querySelectorAll('[data-chip], [data-side], #btn-deal').forEach((b) => { b.dataset.sfx = 'off'; });
 
-$('btn-deal').addEventListener('click', () => {
+// Cards appear instantly, so the deal is staggered: P, B, P, B, then any third cards, then the reveal and the payout.
+const DEAL_GAP = 0.25;
+let dealtOnce = false;
+function dealSounds(res, game_, shoeBefore) {
+  const reshuffled = game_.shoe.length > shoeBefore;
+  if (!dealtOnce || reshuffled) sfx.play('shuffle');
+  const lead = dealtOnce ? 0 : 0.35;
+  dealtOnce = true;
+  sfx.play('chips', { delay: lead });
+  const p = game_.player.length, b = game_.banker.length;
+  let t = lead + 0.15;
+  for (let i = 0; i < p + b; i++, t += DEAL_GAP) sfx.play('deal', { delay: t, rate: 0.95 + Math.random() * 0.1 });
+  sfx.play('flip', { delay: t });
+  t += 0.35;
+  if (p === 2 && b === 2 && Math.max(res.pTotal, res.bTotal) >= 8) sfx.play('chime', { delay: t });
+  if (res.net > 0) {
+    sfx.play(res.net >= 50 ? 'cash' : 'coin', { delay: t + 0.1 });
+    if (res.betSide === 'tie') sfx.play('chime', { delay: t + 0.3 });
+  } else if (res.net < 0) sfx.play('bad', { delay: t + 0.1 });
+  else sfx.play('tick', { delay: t + 0.1 });
+}
+
+function doDeal(forced = null) {
   if (game.bankroll < chip) { game.bankroll = 1000; showToast('Bankroll refilled to $1,000'); }
-  const res = game.deal(side, chip);
+  const shoeBefore = game.shoe.length;
+  const res = game.deal(side, chip, forced);
   if (res) {
+    dealSounds(res, game, shoeBefore);
     showToast(res.net > 0 ? `Won $${res.net}!` : res.net === 0 ? 'Push!' : `${res.winner} wins`);
     if (res.net > 0) {
       showEndgame({
@@ -65,7 +94,9 @@ $('btn-deal').addEventListener('click', () => {
     }
   }
   updateUI();
-});
+}
+$('btn-deal').addEventListener('click', () => doDeal());
+window.__gf3d = { game, deal: (forced) => doDeal(forced) };
 
 document.querySelectorAll('.tab-btn').forEach((b) =>
   b.addEventListener('click', () => {

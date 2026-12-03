@@ -44,14 +44,14 @@
           <section class="card">
             <div class="flex items-center justify-between">
               <h2 class="card-title">Stake</h2>
-              <div class="flex gap-1">
+              <div class="flex gap-1" data-focus-keep>
                 <button data-chip="10" class="btn-seg" aria-pressed="false">$10</button>
                 <button data-chip="25" class="btn-seg" aria-pressed="true">$25</button>
                 <button data-chip="50" class="btn-seg" aria-pressed="false">$50</button>
                 <button data-chip="100" class="btn-seg" aria-pressed="false">$100</button>
               </div>
             </div>
-            <div class="mt-2.5 grid grid-cols-3 gap-2">
+            <div class="mt-2.5 grid grid-cols-3 gap-2" data-focus-keep>
               <button data-side="player" class="btn-seg py-2" aria-pressed="true">Player (1:1)</button>
               <button data-side="banker" class="btn-seg py-2" aria-pressed="false">Banker (.95)</button>
               <button data-side="tie" class="btn-seg py-2" aria-pressed="false">Tie (8:1)</button>
@@ -60,7 +60,7 @@
               <label class="flex flex-col gap-1 text-[11px] text-zinc-400"><span>Table Felt</span><select id="table-theme" class="saved-select rounded-lg bg-white/5 border border-white/10 px-2 py-1"></select></label>
               <label class="flex flex-col gap-1 text-[11px] text-zinc-400"><span>Card Back</span><select id="back-theme" class="saved-select rounded-lg bg-white/5 border border-white/10 px-2 py-1"></select></label>
             </div>
-            <button id="btn-deal" class="btn-primary mt-3 w-full">Deal Cards</button>
+            <button id="btn-deal" class="btn-primary mt-3 w-full" data-focus-keep>Deal Cards</button>
           </section>
 
           <section class="card flex min-h-0 flex-1 flex-col">
